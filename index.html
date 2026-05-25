@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SentinelLink | منصة التدقيق والتحليل الاستقصائي</title>
+    <style>
+        :root {
+            --bg: #0a0e14;
+            --surface: #131820;
+            --border: #1e2a3a;
+            --text: #c8d6e5;
+            --accent: #ff4757;
+            --accent2: #2ed573;
+            --warning: #ffa502;
+            --glow: 0 0 15px rgba(255, 71, 87, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Cairo', Tahoma, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 2rem;
+            background-image: radial-gradient(circle at 10% 20%, rgba(255, 71, 87, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(46, 213, 115, 0.05) 0%, transparent 40%);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1.5rem;
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, var(--accent), #ff6b81);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            color: #a4b0be;
+            font-size: 1.1rem;
+        }
+
+        .generate-section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .input-group {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .input-group input {
+            flex: 1;
+            min-width: 250px;
+            padding: 0.9rem 1.2rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 1rem;
+            outline: none;
+            transition: border 0.3s;
+        }
+
+        .input-group input:focus {
+            border-color: var(--accent);
+            box-shadow: var(--glow);
+        }
+
+        .btn {
+            padding: 0.9rem 2rem;
+            background: linear-gradient(135deg, var(--accent), #c0392b);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.3s;
+            font-size: 1rem;
+            letter-spacing: 0.5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--glow);
+        }
+
+        .generated-link {
+            background: var(--bg);
+            border: 1px dashed var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            word-break: break-all;
+            color: var(--accent2);
+            font-family: monospace;
+            font-size: 0.95rem;
+            margin-top: 1rem;
+            display: none;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .generated-link.show {
+            display: flex;
+        }
+
+        .copy-btn {
+            background: var(--surface);
+            border: 1px solid var(--accent2);
+            color: var(--accent2);
+            padding: 0.4rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.8rem;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            border-color: var(--accent);
+            box-shadow: 0 0 25px rgba(255, 71, 87, 0.15);
+            transform: translateY(-5px);
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            color: var(--accent);
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 700;
+        }
+
+        .card-content {
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+        }
+
+        .data-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 0.4rem;
+        }
+
+        .data-label {
+            color: #7f8fa6;
+            font-size: 0.9rem;
+        }
+
+        .data-value {
+            font-weight: 600;
+            color: #f1f2f6;
+            text-align: left;
+            word-break: break-word;
+            max-width: 60%;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: #7f8fa6;
+        }
+
+        .warning-banner {
+            background: rgba(255, 165, 2, 0.1);
+            border: 1px solid var(--warning);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-top: 2rem;
+            color: var(--warning);
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        /* Canvas fingerprint hidden */
+        .hidden-canvas {
+            position: absolute;
+            left: -9999px;
+            top: -9999px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">SENTINEL<span style="color:var(--accent2)">LINK</span></div>
+            <div class="subtitle">⚡ منصة التدقيق العميق وتحليل البصمات الرقمية (OSINT)</div>
+        </header>
+
+        <!-- قسم توليد الرابط المحاكي -->
+        <div class="generate-section">
+            <h3 style="margin-bottom:1rem; color:var(--accent2);">🎯 توليد رابط تتبع شفاف</h3>
+            <p style="color:#a4b0be; margin-bottom:1rem;">أدخل الرابط الأصلي (مثلاً يوتيوب) لإنشاء نسخة مُقنَّعة تُظهر لوحة التحليل عند فتحها.</p>
+            <div class="input-group">
+                <input type="text" id="originalUrl" placeholder="https://www.youtube.com/watch?v=abcdef" value="https://www.youtube.com/watch?v=dQw4w9WgXcQ">
+                <button class="btn" id="generateBtn">توليد الرابط المُقنَّع</button>
+            </div>
+            <div class="generated-link" id="generatedLinkBox">
+                <span id="generatedUrlText"></span>
+                <button class="copy-btn" id="copyBtn">📋 نسخ</button>
+            </div>
+            <p style="font-size:0.8rem; color:#7f8fa6; margin-top:0.5rem;">* بعد رفع الملف على GitHub Pages، أي مسار إضافي سيفتح نفس الصفحة (استخدم 404.html مطابق).</p>
+        </div>
+
+        <!-- لوحة التحكم العميق -->
+        <h2 style="margin-bottom:1.5rem; display:flex; align-items:center; gap:0.5rem;">
+            <span>🔍</span> لوحة تحليل البصمة الرقمية للزائر
+        </h2>
+        <div class="dashboard" id="dashboard">
+            <div class="loading">⏳ جاري جمع البيانات وتحليلها...</div>
+        </div>
+
+        <div class="warning-banner">
+            ⚠️ تنبيه: هذه الأداة لأغراض تعليمية وأمنية مشروعة فقط. الاستخدام غير الأخلاقي يعرضك للمساءلة القانونية.
+        </div>
+    </div>
+
+    <canvas class="hidden-canvas" id="fingerprintCanvas" width="200" height="50"></canvas>
+
+    <script>
+        (async function() {
+            const dashboard = document.getElementById('dashboard');
+            
+            // وظيفة مساعدة لإنشاء بطاقة
+            function createCard(title, icon, dataRows) {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div class="card-title">${icon} ${title}</div>
+                    <div class="card-content">
+                        ${dataRows.map(row => `
+                            <div class="data-row">
+                                <span class="data-label">${row.label}</span>
+                                <span class="data-value">${row.value || '—'}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                return card;
+            }
+
+            // جلب معلومات الـ IP والموقع الجغرافي
+            async function getGeoData() {
+                try {
+                    const res = await fetch('https://ipapi.co/json/');
+                    if (!res.ok) throw new Error('API limit');
+                    const data = await res.json();
+                    return {
+                        ip: data.ip || 'غير متاح',
+                        city: data.city || '—',
+                        region: data.region || '—',
+                        country: data.country_name || '—',
+                        postal: data.postal || '—',
+                        lat: data.latitude || '—',
+                        lon: data.longitude || '—',
+                        isp: data.org || '—',
+                        timezone: data.timezone || '—'
+                    };
+                } catch (e) {
+                    // Fallback: استعمال api آخر أو عرض خطأ
+                    return {
+                        ip: 'غير متاح (تجاوز الحد)',
+                        city: '—',
+                        region: '—',
+                        country: '—',
+                        postal: '—',
+                        lat: '—',
+                        lon: '—',
+                        isp: '—',
+                        timezone: '—'
+                    };
+                }
+            }
+
+            // البصمة عبر Canvas
+            function getCanvasFingerprint() {
+                try {
+                    const canvas = document.getElementById('fingerprintCanvas');
+                    const ctx = canvas.getContext('2d');
+                    ctx.textBaseline = 'top';
+                    ctx.font = '14px Arial';
+                    ctx.fillStyle = '#f60';
+                    ctx.fillRect(10, 10, 50, 20);
+                    ctx.fillStyle = '#069';
+                    ctx.font = 'italic 12px "Times New Roman"';
+                    ctx.fillText('SentinelLink! 👾', 2, 25);
+                    const dataURL = canvas.toDataURL();
+                    // تجزئة بسيطة
+                    let hash = 0;
+                    for (let i = 0; i < dataURL.length; i++) {
+                        hash = ((hash << 5) - hash) + dataURL.charCodeAt(i);
+                        hash |= 0;
+                    }
+                    return Math.abs(hash).toString(16);
+                } catch (e) {
+                    return 'غير مدعوم';
+                }
+            }
+
+            // فحص الخطوط المثبتة (باستخدام قائمة خطوط شائعة)
+            function detectFonts() {
+                const baseFonts = ['monospace', 'sans-serif', 'serif'];
+                const testString = 'mmmmmmmmmmlli';
+                const testSize = '72px';
+                const testFonts = [
+                    'Arial', 'Verdana', 'Times New Roman', 'Courier New', 'Georgia',
+                    'Comic Sans MS', 'Trebuchet MS', 'Impact', 'Tahoma', 'Lucida Console',
+                    'Palatino Linotype', 'Segoe UI', 'Cairo', 'Calibri', 'Cambria'
+                ];
+                const available = [];
+                const span = document.createElement('span');
+                span.style.fontSize = testSize;
+                span.innerHTML = testString;
+                document.body.appendChild(span);
+                const defaultWidth = {};
+                baseFonts.forEach(f => {
+                    span.style.fontFamily = f;
+                    defaultWidth[f] = span.offsetWidth;
+                });
+                testFonts.forEach(font => {
+                    let matched = false;
+                    for (const base of baseFonts) {
+                        span.style.fontFamily = `'${font}', ${base}`;
+                        if (span.offsetWidth !== defaultWidth[base]) {
+                            matched = true;
+                            break;
+                        }
+                    }
+                    if (matched) available.push(font);
+                });
+                document.body.removeChild(span);
+                return available.join(', ') || 'لا توجد خطوط مميزة';
+            }
+
+            // الحصول على بيانات المتصفح والعتاد
+            function getBrowserData() {
+                const nav = navigator;
+                const screenInfo = screen;
+                const batteryPromise = nav.getBattery ? nav.getBattery() : Promise.resolve(null);
+                return batteryPromise.then(battery => {
+                    return {
+                        userAgent: nav.userAgent,
+                        platform: nav.platform || 'غير معروف',
+                        language: nav.language,
+                        hardwareConcurrency: nav.hardwareConcurrency || 'غير معروف',
+                        screenRes: `${screenInfo.width}x${screenInfo.height}`,
+                        colorDepth: screenInfo.colorDepth + ' بت',
+                        timezoneOffset: -(new Date().getTimezoneOffset() / 60) + ' UTC',
+                        cookieEnabled: nav.cookieEnabled ? 'مفعل' : 'معطل',
+                        doNotTrack: nav.doNotTrack || 'غير محدد',
+                        touchSupport: 'maxTouchPoints' in nav ? nav.maxTouchPoints : 'غير معروف',
+                        battery: battery ? `${Math.round(battery.level * 100)}% (${battery.charging ? 'يشحن' : 'لا يشحن'})` : 'غير متاح',
+                        plugins: Array.from(nav.plugins || []).map(p => p.name).join(', ') || 'لا توجد إضافات',
+                        canvasFingerprint: getCanvasFingerprint(),
+                        fonts: detectFonts()
+                    };
+                });
+            }
+
+            // بناء لوحة التحكم
+            async function buildDashboard() {
+                const geo = await getGeoData();
+                const browser = await getBrowserData();
+
+                const cardsData = [
+                    {
+                        title: '🌍 الموقع الجغرافي',
+                        icon: '',
+                        rows: [
+                            { label: 'عنوان IP', value: geo.ip },
+                            { label: 'المدينة', value: geo.city },
+                            { label: 'المنطقة', value: geo.region },
+                            { label: 'الدولة', value: geo.country },
+                            { label: 'الرمز البريدي', value: geo.postal },
+                            { label: 'خط العرض', value: geo.lat },
+                            { label: 'خط الطول', value: geo.lon },
+                            { label: 'مزود الخدمة (ISP)', value: geo.isp }
+                        ]
+                    },
+                    {
+                        title: '🖥️ مواصفات الجهاز',
+                        icon: '',
+                        rows: [
+                            { label: 'نظام التشغيل', value: browser.platform },
+                            { label: 'أنوية المعالج', value: browser.hardwareConcurrency },
+                            { label: 'دقة الشاشة', value: browser.screenRes },
+                            { label: 'عمق الألوان', value: browser.colorDepth },
+                            { label: 'دعم اللمس', value: browser.touchSupport },
+                            { label: 'البطارية', value: browser.battery }
+                        ]
+                    },
+                    {
+                        title: '🧬 بيئة المتصفح',
+                        icon: '',
+                        rows: [
+                            { label: 'وكيل المستخدم', value: browser.userAgent.substring(0, 60) + '...' },
+                            { label: 'اللغة', value: browser.language },
+                            { label: 'المنطقة الزمنية', value: browser.timezoneOffset },
+                            { label: 'ملفات الإرتباط', value: browser.cookieEnabled },
+                            { label: 'Do Not Track', value: browser.doNotTrack },
+                            { label: 'الإضافات', value: browser.plugins }
+                        ]
+                    },
+                    {
+                        title: '🕵️ بصمات متقدمة',
+                        icon: '',
+                        rows: [
+                            { label: 'بصمة Canvas', value: browser.canvasFingerprint },
+                            { label: 'الخطوط المثبتة', value: browser.fonts },
+                            { label: 'WebGL Vendor', value: getWebGLVendor() },
+                            { label: 'RAM (تقديري)', value: navigator.deviceMemory ? navigator.deviceMemory + ' GB' : 'غير متاح' }
+                        ]
+                    }
+                ];
+
+                // دالة مساعدة للحصول على WebGL vendor
+                function getWebGLVendor() {
+                    try {
+                        const canvas = document.createElement('canvas');
+                        const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+                        if (!gl) return 'غير مدعوم';
+                        const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
+                        return debugInfo ? gl.getParameter(debugInfo.UNMASKED_VENDOR_WEBGL) : 'مخفي';
+                    } catch (e) {
+                        return 'خطأ';
+                    }
+                }
+
+                dashboard.innerHTML = '';
+                cardsData.forEach(card => {
+                    dashboard.appendChild(createCard(card.title, card.icon, card.rows));
+                });
+            }
+
+            // تشغيل لوحة التحكم
+            buildDashboard().catch(err => {
+                dashboard.innerHTML = '<div class="loading">❌ حدث خطأ أثناء جمع البيانات. تأكد من الاتصال بالإنترنت.</div>';
+                console.error(err);
+            });
+
+            // --------------------------------------------
+            // منطق توليد الرابط المُقنَّع
+            // --------------------------------------------
+            const originalInput = document.getElementById('originalUrl');
+            const generateBtn = document.getElementById('generateBtn');
+            const generatedBox = document.getElementById('generatedLinkBox');
+            const generatedText = document.getElementById('generatedUrlText');
+            const copyBtn = document.getElementById('copyBtn');
+
+            function generateMaskedUrl(original) {
+                try {
+                    const url = new URL(original);
+                    // محاكاة نطاق فرعي مخادع ومسار
+                    const currentOrigin = window.location.origin;
+                    const currentPath = window.location.pathname.split('/').slice(0, -1).join('/'); // مسار المستودع
+                    // نأخذ المسار والاستعلام من الرابط الأصلي
+                    const spoofedPath = url.pathname + url.search;
+                    // إنشاء رابط مقنع: يستعمل نفس الدومين لكن مع مسار يشبه الأصلي
+                    return `${currentOrigin}${currentPath}${spoofedPath}`;
+                } catch (e) {
+                    return original; // في حال كان النص غير صالح
+                }
+            }
+
+            generateBtn.addEventListener('click', () => {
+                const original = originalInput.value.trim();
+                if (!original) return;
+                const masked = generateMaskedUrl(original);
+                generatedText.textContent = masked;
+                generatedBox.classList.add('show');
+            });
+
+            copyBtn.addEventListener('click', () => {
+                navigator.clipboard.writeText(generatedText.textContent).then(() => {
+                    copyBtn.textContent = '✅ تم النسخ';
+                    setTimeout(() => { copyBtn.textContent = '📋 نسخ'; }, 2000);
+                });
+            });
+
+            // إذا كانت الصفحة مفتوحة بمسار إضافي (محاكاة رابط يوتيوب)، نعرض تنبيه صغير
+            if (window.location.pathname.length > 1 && !window.location.pathname.endsWith('index.html')) {
+                console.log('🔗 تم فتح رابط تتبع مُقنَّع');
+            }
+        })();
+    </script>
+</body>
+</html>
